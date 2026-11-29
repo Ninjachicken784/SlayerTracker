@@ -48,13 +48,16 @@ Shows while your slayer is Blaze. It counts from the moment you install this ver
 - Counted: Derelict Ashe, Flame Dye, High Class Archfiend Dice, Archfiend Dice, Wilson's Engineering Plans,
   Subzero Inverter, Scorched Power Crystal, Smoldering VI, Duplex, Fiery Burst Rune, Lavatears Rune,
   Mana Disintegrator, Scorched Books, Kelvin Inverter, Wisp's Ice-Flavored Water, Bundle of Magma Arrows,
-  Inferno Demonlord Shard. Counts, prices and boss kills can be typed over in the menu.
+  Inferno Demonlord Shard, Enchanted Blaze Powder, the five Distillates, Flawed and Fine Opal Gemstone. Counts, prices and boss kills can be typed over in the menu.
 - Drops are counted from `RARE DROP!` chat messages. A drop the game does not announce is not counted.
 - Ashe has no drop message. It is read from the hover text of `[Sacks]` messages, so sack messages must be on.
 - A grey `0` is an icon that is not matched to a drop. Use **Match icons to drops** in the menu: click an icon to choose.
   Ashe, High Class, Archfiend Dice and Wilson are already matched.
   Flame Dye shows as the word `Dye`.
-- Profit uses only the prices you set (in the menu or with `price`). Quest costs are not subtracted.
+- Prices load by themselves about every 5 minutes: Bazaar items use the instant sell price (Hypixel's public API),
+  other items use the lowest BIN (moulberry.codes, with lb.tricked.pro / lb.tricked.dev as backups).
+  A price you type in the menu is used instead; clear the box to go back to the online price.
+- A drop with no price counts as 0. Taxes and quest costs are not subtracted.
 
 ## Total XP
 Open Maddox's **Slayer** menu and keep it open for a second. The mod reads all slayers from the

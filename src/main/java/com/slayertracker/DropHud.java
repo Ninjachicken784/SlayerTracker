@@ -1,5 +1,7 @@
 package com.slayertracker;
 
+import java.util.Map;
+
 import com.slayertracker.core.BlazeDrops;
 import com.slayertracker.core.BlazeDrops.Item;
 import com.slayertracker.core.SlayerType;
@@ -162,9 +164,10 @@ public final class DropHud {
 			}
 		}
 
-		boolean priced = !Config.get().prices.isEmpty();
-		double profit = drops.profit(Config.get().prices);
-		String total = priced ? BlazeDrops.shortNumber(profit) : "set prices";
+		Map<String, Double> prices = PriceFetcher.prices();
+		boolean priced = !prices.isEmpty();
+		double profit = drops.profit(prices);
+		String total = priced ? BlazeDrops.shortNumber(profit) : "no prices yet";
 		String perBoss = priced && kills > 0 ? BlazeDrops.shortNumber(profit / kills) : "--";
 		int textX = GRID_X + 20;
 		textX = part(graphics, mc, "Profit: ", total, textX, 91);

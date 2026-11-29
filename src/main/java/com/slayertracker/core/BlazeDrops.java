@@ -25,7 +25,15 @@ public final class BlazeDrops {
 		KELVIN("kelvin", "Kelvin Inverter"),
 		WISP("wisp", "Wisp's Ice-Flavored Water"),
 		ARROWS("arrows", "Bundle of Magma Arrows"),
-		SHARD("shard", "Inferno Demonlord Shard");
+		SHARD("shard", "Inferno Demonlord Shard"),
+		BLAZE_POWDER("blazepowder", "Enchanted Blaze Powder"),
+		GABAGOOL("gabagool", "Gabagool Distillate"),
+		BLAZE_ROD_DISTILLATE("blazeroddistillate", "Blaze Rod Distillate"),
+		GLOWSTONE_DISTILLATE("glowstonedistillate", "Glowstone Distillate"),
+		MAGMA_DISTILLATE("magmadistillate", "Magma Cream Distillate"),
+		WART_DISTILLATE("wartdistillate", "Nether Wart Distillate"),
+		FLAWED_OPAL("flawedopal", "Flawed Opal Gemstone"),
+		FINE_OPAL("fineopal", "Fine Opal Gemstone");
 
 		public final String id;
 		public final String display;

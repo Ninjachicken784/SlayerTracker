@@ -20,6 +20,8 @@ public class EditScreen extends Screen {
 
 	private final boolean bosses;
 	private final List<Label> labels = new ArrayList<>();
+	private static final int PER_PAGE = 18;
+	private int page;
 
 	public EditScreen(boolean bosses) {
 		super(Component.literal(bosses ? "Boss kills" : "Blaze drops"));
@@ -50,28 +52,30 @@ public class EditScreen extends Screen {
 		}
 	}
 
-	/** Two columns: name, how many, price of one. */
+	/** Two columns: name, how many, price of one. An empty price box shows the online price in grey. */
 	private void dropRows() {
+		PriceFetcher.refreshIfOld();
 		BlazeDrops.Item[] items = BlazeDrops.Item.values();
-		int rows = (items.length + 1) / 2;
-		int rowHeight = Math.max(17, Math.min(22, (this.height - 62) / rows));
+		int rows = PER_PAGE / 2;
+		int rowHeight = Math.max(17, Math.min(20, (this.height - 76) / rows));
 		for (int column = 0; column < 2; column++) {
 			int x = this.width / 2 - 208 + column * 212;
 			this.labels.add(new Label("Drop", x, 22, 0xFFFFAA00));
 			this.labels.add(new Label("Count", x + 112, 22, 0xFFFFAA00));
 			this.labels.add(new Label("Price", x + 156, 22, 0xFFFFAA00));
 		}
-		for (int i = 0; i < items.length; i++) {
+		for (int i = this.page * PER_PAGE; i < Math.min(items.length, (this.page + 1) * PER_PAGE); i++) {
 			BlazeDrops.Item item = items[i];
-			int x = this.width / 2 - 208 + i / rows * 212;
-			int y = 33 + i % rows * rowHeight;
+			int slot = i % PER_PAGE;
+			int x = this.width / 2 - 208 + slot / rows * 212;
+			int y = 33 + slot % rows * rowHeight;
 			this.labels.add(new Label(this.font.plainSubstrByWidth(item.display, 108), x, y + 4, 0xFFFFFFFF));
 			box(x + 112, y, 40, Long.toString(Tracker.blazeDrops().count(item)), text -> {
 				double value = text.isBlank() ? 0 : BlazeDrops.parseCoins(text);
 				if (value >= 0) Tracker.blazeDrops().set(item, Math.round(value));
 			});
-			Double price = Config.get().prices.get(item.name());
-			box(x + 156, y, 50, price == null ? "" : BigDecimal.valueOf(price).stripTrailingZeros().toPlainString(), text -> {
+			Double own = Config.get().prices.get(item.name());
+			EditBox price = box(x + 156, y, 52, own == null ? "" : BigDecimal.valueOf(own).stripTrailingZeros().toPlainString(), text -> {
 				if (text.isBlank()) {
 					Config.get().prices.remove(item.name());
 					return;
@@ -79,21 +83,33 @@ public class EditScreen extends Screen {
 				double value = BlazeDrops.parseCoins(text);
 				if (value >= 0) Config.get().prices.put(item.name(), value);
 			});
+			Double found = PriceFetcher.online().get(item.name());
+			price.setHint(Component.literal("§8" + (found == null ? "none" : BlazeDrops.shortNumber(found))));
 		}
+		int pages = (items.length + PER_PAGE - 1) / PER_PAGE;
+		this.addRenderableWidget(Button.builder(Component.literal("Page " + (this.page + 1) + "/" + pages), button -> {
+			this.page = (this.page + 1) % pages;
+			this.rebuildWidgets();
+		}).pos(this.width / 2 - 156, this.height - 24).size(100, 20).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Reload prices"), button -> {
+			PriceFetcher.refresh();
+			this.rebuildWidgets();
+		}).pos(this.width / 2 + 56, this.height - 24).size(100, 20).build());
 	}
 
-	private void box(int x, int y, int width, String value, Consumer<String> changed) {
+	private EditBox box(int x, int y, int width, String value, Consumer<String> changed) {
 		EditBox box = new EditBox(this.font, x, y, width, 16, Component.empty());
 		box.setMaxLength(15);
 		box.setValue(value);
 		box.setResponder(changed);
 		this.addRenderableWidget(box);
+		return box;
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
-		graphics.centeredText(this.font, this.bosses ? "Boss kills" : "Blaze drops (prices like 5k or 250m)",
+		graphics.centeredText(this.font, this.bosses ? "Boss kills" : "Prices: " + PriceFetcher.status() + " (type to use your own)",
 				this.width / 2, 8, 0xFFFFFFFF);
 		for (Label label : this.labels) graphics.text(this.font, label.text(), label.x(), label.y(), label.color());
 	}

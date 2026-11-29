@@ -229,8 +229,19 @@ public class SlayerLogicTest {
 		d.set(BlazeDrops.Item.WILSON, 4);
 		check(d.count(BlazeDrops.Item.WILSON) == 4, "count edited");
 		check(BlazeDrops.cycle(null, 1) == BlazeDrops.Item.ASHE, "cycle from none");
-		check(BlazeDrops.cycle(BlazeDrops.Item.SHARD, 1) == null, "cycle wraps");
-		check(BlazeDrops.cycle(null, -1) == BlazeDrops.Item.SHARD, "cycle back");
+		check(BlazeDrops.cycle(BlazeDrops.Item.FINE_OPAL, 1) == null, "cycle wraps");
+		check(BlazeDrops.cycle(null, -1) == BlazeDrops.Item.FINE_OPAL, "cycle back");
+		d.chat("RARE DROP! (32x Gabagool Distillate) (+50 Magic Find)");
+		check(d.count(BlazeDrops.Item.GABAGOOL) == 32, "distillate amount");
+		java.util.Map<String, Double> online = PriceBook.online(
+				java.util.Map.of(PriceBook.key("Wilson's Engineering Plans"), "WILSON_ID"),
+				java.util.Map.of("DERELICT_ASHE", 100.0, "ENCHANTMENT_SMOLDERING_6", 18000000.0),
+				java.util.Map.of("WILSON_ID", 7.0, "DERELICT_ASHE", 999.0));
+		near(online.get("ASHE"), 100, "bazaar before AH");
+		near(online.get("WILSON"), 7, "AH by official id");
+		near(online.get("SMOLDERING"), 18000000, "book id");
+		check(!online.containsKey("WISP"), "no price left out");
+		near(PriceBook.combined(online, java.util.Map.of("ASHE", 5.0)).get("ASHE"), 5, "own price wins");
 		check(BlazeDrops.shortNumber(6400).equals("6.4k"), "short k");
 		check(BlazeDrops.shortNumber(88_400_000).equals("88.4M"), "short M");
 		check(BlazeDrops.shortNumber(0).equals("0"), "short 0");
