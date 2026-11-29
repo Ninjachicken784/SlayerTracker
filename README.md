@@ -32,6 +32,13 @@ and put `slayertracker-1.0.0.jar` (not the `-sources` one) in your `mods` folder
 - A quest the mod did not see from the start is not used for Boss/h or spawn time.
 - Timing stats are per slayer and reset when you close the game. Total XP is saved (one set, not per profile).
 
+## Very rare drops
+When one of these drops, a box in chat shows your Magic Find and the bosses since your last one
+(counting the boss that dropped it): Wilson's Engineering Plans, High Class Archfiend Dice,
+Subzero Inverter, Smoldering VI, Fiery Burst Rune, Judgement Core, Endstone Idol, Enchant Rune,
+Exceedingly Rare Ender Artifact, and the five slayer dyes. Only bosses the mod sees are counted.
+Counts are saved, and `reset` does not clear them. Drop odds are not shown yet.
+
 ## Total XP
 Open Maddox's **Slayer** menu and keep it open for a second. The mod reads all slayers from the
 **Slayer Leaderboards** item (no hovering needed). A lower number never replaces the saved one.

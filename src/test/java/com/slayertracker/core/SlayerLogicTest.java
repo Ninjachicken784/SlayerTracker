@@ -19,6 +19,7 @@ public class SlayerLogicTest {
 		failureAndBreak();
 		joinMidQuest();
 		xpSync();
+		drops();
 		System.out.println("All tests passed");
 	}
 
@@ -180,6 +181,32 @@ public class SlayerLogicTest {
 		check(!xp.containsKey(SlayerType.BLAZE), "unknown total stays unknown");
 		logic.chat("   Blaze Slayer LVL 6 - Next LVL in 1,000 XP!", now);
 		check(xp.get(SlayerType.BLAZE) == 99_000L, "total from level line");
+	}
+
+	static void drops() {
+		DropLog log = new DropLog(new java.util.HashMap<>(), new java.util.HashMap<>());
+		fresh();
+		logic.onKill(log::bossKilled);
+		for (int i = 0; i < 3; i++) {
+			logic.chat("SLAYER QUEST STARTED!", now);
+			spawnAndFight(5_000, 5_000);
+			logic.chat("SLAYER QUEST COMPLETE!", now);
+			run(5_000);
+		}
+		// Real message shape, with the Magic Find symbol. It arrives here before the kill message.
+		log.chat("CRAZY RARE DROP! (High Class Archfiend Dice) (+179\uE01A Magic Find)", now);
+		check(log.due(now).isEmpty(), "report waits");
+		log.bossKilled(SlayerType.BLAZE);
+		DropLog.Report r = log.due(now + 2000).get(0);
+		check(r.item().equals("High Class Archfiend Dice") && r.magicFind() == 179 && r.bosses() == 4 && !r.seenBefore(), "first drop: " + r);
+		for (int i = 0; i < 104; i++) log.bossKilled(SlayerType.BLAZE);
+		log.bossKilled(SlayerType.ENDERMAN);
+		log.chat("CRAZY RARE DROP! (High Class Archfiend Dice) (+130% Magic Find)", now);
+		r = log.due(now + 2000).get(0);
+		check(r.bosses() == 104 && r.seenBefore() && r.magicFind() == 130, "second drop: " + r);
+		log.chat("[MVP] someone: CRAZY RARE DROP! (Judgement Core)", now);
+		log.chat("RARE DROP! (Kelvin Inverter) (+130 Magic Find)", now);
+		check(log.due(now + 2000).isEmpty(), "player chat and common drops ignored");
 	}
 
 	static void near(double actual, double expected, String name) {

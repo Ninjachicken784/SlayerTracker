@@ -47,9 +47,15 @@ public final class SlayerLogic {
 	private SlayerType lastXpSyncType;
 	private long farmingWhileBossSince = -1;
 	private double xpBuffPercent;
+	private java.util.function.Consumer<SlayerType> killListener = t -> { };
 
 	public SlayerLogic(XpStore xpStore) {
 		this.xpStore = xpStore;
+	}
+
+	/** Called once for every boss kill. */
+	public void onKill(java.util.function.Consumer<SlayerType> listener) {
+		this.killListener = listener;
 	}
 
 	public SlayerType currentType() {
@@ -242,6 +248,7 @@ public final class SlayerLogic {
 				s.ratedMs += cycleMs;
 			}
 			addXp(now);
+			killListener.accept(type);
 		}
 		state = State.DONE;
 		questStart = -1;

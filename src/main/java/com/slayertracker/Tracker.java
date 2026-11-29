@@ -6,6 +6,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 
+import com.slayertracker.core.DropLog;
 import com.slayertracker.core.MenuXp;
 import com.slayertracker.core.QuestInfo;
 import com.slayertracker.core.SlayerLogic;
@@ -13,6 +14,7 @@ import com.slayertracker.core.SlayerType;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
 
 /** Connects the game to the tracking logic. */
@@ -36,11 +38,17 @@ public final class Tracker {
 	private static List<String> lastMenu = List.of();
 	private static int ticks;
 	private static boolean inWorld;
+	private static DropLog drops;
 
 	private Tracker() { }
 
 	public static void init() {
 		LOGIC.setXpBuffPercent(Config.get().xpBuffPercent);
+		drops = new DropLog(Config.get().bossesSinceDrop, Config.get().dropSeen);
+		LOGIC.onKill(type -> {
+			drops.bossKilled(type);
+			Config.save();
+		});
 		for (SlayerType type : SlayerType.values()) {
 			if (type.name().equals(Config.get().lastSlayer)) LOGIC.setCurrentType(type);
 		}
@@ -52,11 +60,12 @@ public final class Tracker {
 			String clean = QuestInfo.clean(line);
 			String lower = clean.toLowerCase(Locale.ROOT);
 			// Only slayer-looking lines are kept for the debug copy.
-			if (lower.contains("slayer") || lower.contains("boss")) {
+			if (lower.contains("slayer") || lower.contains("boss") || lower.contains("drop!")) {
 				chatLog.addLast(clean);
 				if (chatLog.size() > CHAT_KEPT) chatLog.removeFirst();
 			}
 			LOGIC.chat(clean, now);
+			drops.chat(clean, now);
 		}
 	}
 
@@ -73,6 +82,10 @@ public final class Tracker {
 		inWorld = true;
 		long now = System.currentTimeMillis();
 		LOGIC.tick(now);
+		for (DropLog.Report report : drops.due(now)) {
+			showDrop(mc, report);
+			Config.save();
+		}
 
 		QuestInfo quest = QuestInfo.parse(GameText.sidebar(mc));
 		if (quest == null) quest = QuestInfo.parse(GameText.tabList(mc));
@@ -87,6 +100,18 @@ public final class Tracker {
 		if (++ticks % 10 == 0 && mc.screen instanceof AbstractContainerScreen<?> screen) {
 			readMenu(screen);
 		}
+	}
+
+	/** The box in chat under a very rare drop. Only you can see it. */
+	private static void showDrop(Minecraft mc, DropLog.Report report) {
+		String magicFind = report.magicFind() < 0 ? "" : " (+" + report.magicFind() + " Magic Find)";
+		String since = report.seenBefore()
+				? "Bosses since your last one: " + report.bosses()
+				: "First one recorded. Bosses counted: " + report.bosses();
+		mc.player.sendSystemMessage(Component.literal("§6-------- Slayer Tracker --------"));
+		mc.player.sendSystemMessage(Component.literal("§e" + report.item() + magicFind));
+		mc.player.sendSystemMessage(Component.literal("§f" + since));
+		mc.player.sendSystemMessage(Component.literal("§6--------------------------------"));
 	}
 
 	private static void readMenu(AbstractContainerScreen<?> screen) {

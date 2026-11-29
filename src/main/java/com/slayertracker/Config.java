@@ -20,6 +20,8 @@ public final class Config {
 	public double xpBuffPercent = 0;
 	public String lastSlayer = "";
 	public Map<String, Long> totalXp = new HashMap<>();
+	public Map<String, Integer> bossesSinceDrop = new HashMap<>();
+	public Map<String, Boolean> dropSeen = new HashMap<>();
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static Config instance = new Config();
@@ -52,6 +54,8 @@ public final class Config {
 			System.err.println("[slayertracker] Could not read config, using defaults: " + e);
 		}
 		if (instance.totalXp == null) instance.totalXp = new HashMap<>();
+		if (instance.bossesSinceDrop == null) instance.bossesSinceDrop = new HashMap<>();
+		if (instance.dropSeen == null) instance.dropSeen = new HashMap<>();
 		if (instance.lastSlayer == null) instance.lastSlayer = "";
 	}
 
