@@ -22,6 +22,12 @@ public final class Config {
 	public Map<String, Long> totalXp = new HashMap<>();
 	public Map<String, Integer> bossesSinceDrop = new HashMap<>();
 	public Map<String, Boolean> dropSeen = new HashMap<>();
+	public boolean showDrops = true;
+	public int dropsX = 4;
+	public int dropsY = 130;
+	public Map<String, Long> bossKills = new HashMap<>();
+	public Map<String, Long> dropCounts = new HashMap<>();
+	public Map<String, Double> prices = new HashMap<>();
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static Config instance = new Config();
@@ -33,6 +39,11 @@ public final class Config {
 	public long xp(SlayerType type) {
 		Long value = totalXp.get(type.name());
 		return value == null ? -1 : value;
+	}
+
+	/** Bosses killed since the mod started counting. */
+	public long kills(SlayerType type) {
+		return bossKills.getOrDefault(type.name(), 0L);
 	}
 
 	public void setXp(SlayerType type, long xp) {
@@ -56,6 +67,9 @@ public final class Config {
 		if (instance.totalXp == null) instance.totalXp = new HashMap<>();
 		if (instance.bossesSinceDrop == null) instance.bossesSinceDrop = new HashMap<>();
 		if (instance.dropSeen == null) instance.dropSeen = new HashMap<>();
+		if (instance.bossKills == null) instance.bossKills = new HashMap<>();
+		if (instance.dropCounts == null) instance.dropCounts = new HashMap<>();
+		if (instance.prices == null) instance.prices = new HashMap<>();
 		if (instance.lastSlayer == null) instance.lastSlayer = "";
 	}
 

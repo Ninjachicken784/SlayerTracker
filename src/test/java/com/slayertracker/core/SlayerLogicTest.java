@@ -20,6 +20,7 @@ public class SlayerLogicTest {
 		joinMidQuest();
 		xpSync();
 		drops();
+		blazeDrops();
 		System.out.println("All tests passed");
 	}
 
@@ -207,6 +208,27 @@ public class SlayerLogicTest {
 		log.chat("[MVP] someone: CRAZY RARE DROP! (Judgement Core)", now);
 		log.chat("RARE DROP! (Kelvin Inverter) (+130 Magic Find)", now);
 		check(log.due(now + 2000).isEmpty(), "player chat and common drops ignored");
+	}
+
+	static void blazeDrops() {
+		java.util.Map<String, Long> counts = new java.util.HashMap<>();
+		BlazeDrops d = new BlazeDrops(counts);
+		check(d.chat("CRAZY RARE DROP! (High Class Archfiend Dice) (+179 Magic Find)"), "high class counted");
+		d.chat("VERY RARE DROP! (Archfiend Dice) (+179 Magic Find)");
+		d.chat("RARE DROP! (2x Kelvin Inverter) (+50 Magic Find)");
+		d.chat("[MVP] someone: RARE DROP! (Archfiend Dice)");
+		check(d.count(BlazeDrops.Item.HIGH_CLASS) == 1, "high class once");
+		check(d.count(BlazeDrops.Item.ARCHFIEND) == 1, "dice not mixed up or spoofed");
+		check(d.count(BlazeDrops.Item.KELVIN) == 2, "amount");
+		check(d.sacks("Added items:\n  +1,016 Derelict Ashe (Slayer Sack)\n  +3 Coal (Mining Sack)"), "sack ashe");
+		check(!d.sacks("Removed items:\n  -16 Derelict Ashe (Slayer Sack)"), "removed ashe ignored");
+		check(d.count(BlazeDrops.Item.ASHE) == 1016, "ashe total");
+		near(d.profit(java.util.Map.of("ASHE", 1000.0, "KELVIN", 5.0)), 1016010, "profit");
+		near(BlazeDrops.parseCoins("2.5m"), 2500000, "coins m");
+		check(BlazeDrops.parseCoins("abc") == -1, "bad coins");
+		check(BlazeDrops.shortNumber(6400).equals("6.4k"), "short k");
+		check(BlazeDrops.shortNumber(88_400_000).equals("88.4M"), "short M");
+		check(BlazeDrops.shortNumber(0).equals("0"), "short 0");
 	}
 
 	static void near(double actual, double expected, String name) {

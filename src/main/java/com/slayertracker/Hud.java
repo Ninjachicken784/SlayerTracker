@@ -30,8 +30,14 @@ public final class Hud {
 	private static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.screen instanceof MoveScreen) return;
-		if (!Config.get().showHud || Tracker.LOGIC.currentType() == null) return;
-		draw(graphics, mc, x(mc, graphics.guiWidth()), y(mc, graphics.guiHeight()));
+		SlayerType current = Tracker.LOGIC.currentType();
+		if (current == null) return;
+		if (Config.get().showHud) {
+			draw(graphics, mc, x(mc, graphics.guiWidth()), y(mc, graphics.guiHeight()));
+		}
+		if (Config.get().showDrops && current == SlayerType.BLAZE) {
+			DropHud.draw(graphics, mc, DropHud.x(graphics.guiWidth()), DropHud.y(graphics.guiHeight()));
+		}
 	}
 
 	public static String[] lines() {

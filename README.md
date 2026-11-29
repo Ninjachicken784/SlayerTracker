@@ -18,7 +18,11 @@ and put `slayertracker-1.0.0.jar` (not the `-sources` one) in your `mods` folder
 ## Commands
 | Command | What it does |
 |---|---|
-| `/slayertracker move` | Drag the GUI |
+| `/slayertracker` | Open the menu: turn each display on or off, move them, see drops and bosses |
+| `/slayertracker move` | Drag the displays |
+| `/slayertracker price <item> <coins>` | Set a drop price for profit, for example `price highclass 250m` |
+| `/slayertracker resetdrops` | Reset Blaze drop counts and the Blaze kill count (prices are kept) |
+| `/slayertracker help` | List the commands |
 | `/slayertracker toggle` | Show or hide the GUI |
 | `/slayertracker reset` | Reset timing stats (total XP is kept) |
 | `/slayertracker setxp <total>` | Set the current slayer's total XP |
@@ -38,6 +42,18 @@ When one of these drops, a box in chat shows your Magic Find and the bosses sinc
 Subzero Inverter, Smoldering VI, Fiery Burst Rune, Judgement Core, Endstone Idol, Enchant Rune,
 Exceedingly Rare Ender Artifact, and the five slayer dyes. Only bosses the mod sees are counted.
 Counts are saved, and `reset` does not clear them. Drop odds are not shown yet.
+
+## Blaze drop tracker
+Shows while your slayer is Blaze. It counts from the moment you install this version.
+- Counted: Derelict Ashe, Flame Dye, High Class Archfiend Dice, Archfiend Dice, Wilson's Engineering Plans,
+  Subzero Inverter, Scorched Power Crystal, Smoldering VI, Duplex, Fiery Burst Rune, Lavatears Rune,
+  Mana Disintegrator, Scorched Books, Kelvin Inverter, Wisp's Ice-Flavored Water, Bundle of Magma Arrows,
+  Inferno Demonlord Shard. The full list is in the menu under **Drops & Bosses**.
+- Drops are counted from `RARE DROP!` chat messages. A drop the game does not announce is not counted.
+- Ashe has no drop message. It is read from the hover text of `[Sacks]` messages, so sack messages must be on.
+- Icons with a `?` are not matched to a drop yet. Only Ashe, High Class, Archfiend Dice and Wilson have their icon.
+  Flame Dye shows as the word `Dye`.
+- Profit uses only the prices you set with `price`. Quest costs are not subtracted.
 
 ## Total XP
 Open Maddox's **Slayer** menu and keep it open for a second. The mod reads all slayers from the

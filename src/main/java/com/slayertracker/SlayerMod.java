@@ -3,9 +3,12 @@ package com.slayertracker;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.slayertracker.core.BlazeDrops;
 import com.slayertracker.core.SlayerType;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -17,7 +20,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 
 public class SlayerMod implements ClientModInitializer {
-	private static boolean openMoveScreen;
+	private static Screen openNext;
 
 	@Override
 	public void onInitializeClient() {
@@ -26,15 +29,18 @@ public class SlayerMod implements ClientModInitializer {
 		Hud.register();
 
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-			if (!overlay) Tracker.onChat(message.getString());
+			if (overlay) return;
+			Tracker.onChat(message.getString());
+			Tracker.onSackMessage(message);
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> Tracker.onDisconnect());
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Tracker.tick(client);
 			// Opened on the next tick, otherwise closing the chat would close it too.
-			if (openMoveScreen) {
-				openMoveScreen = false;
-				client.setScreen(new MoveScreen());
+			if (openNext != null) {
+				Screen screen = openNext;
+				openNext = null;
+				client.setScreen(screen);
 			}
 		});
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> registerCommands(dispatcher));
@@ -44,13 +50,42 @@ public class SlayerMod implements ClientModInitializer {
 	private static void registerCommands(CommandDispatcher<FabricClientCommandSource> dispatcher) {
 		dispatcher.register(ClientCommands.literal("slayertracker")
 				.executes(context -> {
-					say(context.getSource(), "Commands: move, toggle, reset, setxp <total>, xpbuff <percent>, debug");
+					openNext = new MenuScreen();
 					return 1;
 				})
 				.then(ClientCommands.literal("move").executes(context -> {
-					openMoveScreen = true;
+					openNext = new MoveScreen();
 					return 1;
 				}))
+				.then(ClientCommands.literal("help").executes(context -> {
+					say(context.getSource(), "Commands: move, toggle, reset, resetdrops, price <item> <coins>, setxp <total>, xpbuff <percent>, debug");
+					return 1;
+				}))
+				.then(ClientCommands.literal("resetdrops").executes(context -> {
+					Config.get().dropCounts.clear();
+					Config.get().bossKills.remove(SlayerType.BLAZE.name());
+					Config.save();
+					say(context.getSource(), "Blaze drops and kill count reset. Prices kept.");
+					return 1;
+				}))
+				.then(ClientCommands.literal("price")
+						.then(ClientCommands.argument("item", StringArgumentType.word())
+								.suggests((context, builder) -> {
+									for (BlazeDrops.Item item : BlazeDrops.Item.values()) builder.suggest(item.id);
+									return builder.buildFuture();
+								})
+								.then(ClientCommands.argument("coins", StringArgumentType.word()).executes(context -> {
+									BlazeDrops.Item item = BlazeDrops.Item.fromId(StringArgumentType.getString(context, "item"));
+									double coins = BlazeDrops.parseCoins(StringArgumentType.getString(context, "coins"));
+									if (item == null || coins < 0) {
+										say(context.getSource(), "Use it like: /slayertracker price highclass 250m");
+										return 0;
+									}
+									Config.get().prices.put(item.name(), coins);
+									Config.save();
+									say(context.getSource(), item.display + " price set to " + BlazeDrops.shortNumber(coins) + ".");
+									return 1;
+								}))))
 				.then(ClientCommands.literal("toggle").executes(context -> {
 					Config.get().showHud = !Config.get().showHud;
 					Config.save();

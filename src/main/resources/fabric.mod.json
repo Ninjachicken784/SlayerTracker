@@ -3,7 +3,7 @@
 	"id": "slayertracker",
 	"version": "${version}",
 	"name": "Slayer Tracker",
-	"description": "Slayer XP, bosses per hour, average spawn time and average boss time for Hypixel SkyBlock.",
+	"description": "Slayer XP, boss timing and Blaze drop tracker for Hypixel SkyBlock.",
 	"authors": [
 		"Adrian"
 	],

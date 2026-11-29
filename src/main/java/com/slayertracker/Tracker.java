@@ -6,6 +6,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 
+import com.slayertracker.core.BlazeDrops;
 import com.slayertracker.core.DropLog;
 import com.slayertracker.core.MenuXp;
 import com.slayertracker.core.QuestInfo;
@@ -15,6 +16,7 @@ import com.slayertracker.core.SlayerType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.world.inventory.Slot;
 
 /** Connects the game to the tracking logic. */
@@ -39,14 +41,17 @@ public final class Tracker {
 	private static int ticks;
 	private static boolean inWorld;
 	private static DropLog drops;
+	private static BlazeDrops blazeDrops;
 
 	private Tracker() { }
 
 	public static void init() {
 		LOGIC.setXpBuffPercent(Config.get().xpBuffPercent);
 		drops = new DropLog(Config.get().bossesSinceDrop, Config.get().dropSeen);
+		blazeDrops = new BlazeDrops(Config.get().dropCounts);
 		LOGIC.onKill(type -> {
 			drops.bossKilled(type);
+			Config.get().bossKills.merge(type.name(), 1L, Long::sum);
 			Config.save();
 		});
 		for (SlayerType type : SlayerType.values()) {
@@ -66,7 +71,32 @@ public final class Tracker {
 			}
 			LOGIC.chat(clean, now);
 			drops.chat(clean, now);
+			if (blazeDrops.chat(clean)) Config.save();
 		}
+	}
+
+	public static BlazeDrops blazeDrops() {
+		return blazeDrops;
+	}
+
+	/** Counts the Derelict Ashe listed when you point at a "[Sacks]" message, while your slayer is Blaze. */
+	public static void onSackMessage(Component message) {
+		if (LOGIC.currentType() != SlayerType.BLAZE) return;
+		if (!QuestInfo.clean(message.getString()).startsWith("[Sacks]")) return;
+		countSackHover(message);
+	}
+
+	/** Stops at the first hover text with Ashe in it, so a repeated hover is not counted twice. */
+	private static boolean countSackHover(Component part) {
+		if (part.getStyle().getHoverEvent() instanceof HoverEvent.ShowText hover
+				&& blazeDrops.sacks(hover.value().getString())) {
+			Config.save();
+			return true;
+		}
+		for (Component child : part.getSiblings()) {
+			if (countSackHover(child)) return true;
+		}
+		return false;
 	}
 
 	public static void onDisconnect() {
