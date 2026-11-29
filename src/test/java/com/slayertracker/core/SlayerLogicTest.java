@@ -226,6 +226,11 @@ public class SlayerLogicTest {
 		near(d.profit(java.util.Map.of("ASHE", 1000.0, "KELVIN", 5.0)), 1016010, "profit");
 		near(BlazeDrops.parseCoins("2.5m"), 2500000, "coins m");
 		check(BlazeDrops.parseCoins("abc") == -1, "bad coins");
+		d.set(BlazeDrops.Item.WILSON, 4);
+		check(d.count(BlazeDrops.Item.WILSON) == 4, "count edited");
+		check(BlazeDrops.cycle(null, 1) == BlazeDrops.Item.ASHE, "cycle from none");
+		check(BlazeDrops.cycle(BlazeDrops.Item.SHARD, 1) == null, "cycle wraps");
+		check(BlazeDrops.cycle(null, -1) == BlazeDrops.Item.SHARD, "cycle back");
 		check(BlazeDrops.shortNumber(6400).equals("6.4k"), "short k");
 		check(BlazeDrops.shortNumber(88_400_000).equals("88.4M"), "short M");
 		check(BlazeDrops.shortNumber(0).equals("0"), "short 0");

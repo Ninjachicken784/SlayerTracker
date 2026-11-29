@@ -32,7 +32,7 @@ public class MoveScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 		this.extractBackground(graphics, mouseX, mouseY, delta);
-		graphics.centeredText(this.font, "Drag a display to move it", this.width / 2, 10, 0xFFFFFFFF);
+		graphics.centeredText(this.font, "Drag to move. Scroll on a display to resize it.", this.width / 2, 10, 0xFFFFFFFF);
 		if (Config.get().showDrops) {
 			DropHud.draw(graphics, this.minecraft, DropHud.x(this.width), DropHud.y(this.height));
 		}
@@ -51,7 +51,7 @@ public class MoveScreen extends Screen {
 				return true;
 			}
 			if (Config.get().showDrops && grab(Target.DROPS, event, DropHud.x(this.width), DropHud.y(this.height),
-					DropHud.WIDTH, DropHud.HEIGHT)) {
+					DropHud.width(), DropHud.height())) {
 				return true;
 			}
 		}
@@ -59,11 +59,32 @@ public class MoveScreen extends Screen {
 	}
 
 	private boolean grab(Target target, MouseButtonEvent event, int x, int y, int width, int height) {
-		if (event.x() < x || event.x() > x + width || event.y() < y || event.y() > y + height) return false;
+		if (!inside(event.x(), event.y(), x, y, width, height)) return false;
 		this.dragging = target;
 		this.grabX = (int) event.x() - x;
 		this.grabY = (int) event.y() - y;
 		return true;
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		int steps = (int) Math.signum(scrollY);
+		if (steps == 0) return false;
+		if (Config.get().showHud && inside(mouseX, mouseY, Hud.x(this.minecraft, this.width),
+				Hud.y(this.minecraft, this.height), Hud.width(this.minecraft), Hud.height(this.minecraft))) {
+			Config.get().hudScale = Config.resize(Config.get().hudScale, steps);
+			return true;
+		}
+		if (Config.get().showDrops && inside(mouseX, mouseY, DropHud.x(this.width), DropHud.y(this.height),
+				DropHud.width(), DropHud.height())) {
+			Config.get().dropsScale = Config.resize(Config.get().dropsScale, steps);
+			return true;
+		}
+		return false;
+	}
+
+	private static boolean inside(double mouseX, double mouseY, int x, int y, int width, int height) {
+		return mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height;
 	}
 
 	@Override

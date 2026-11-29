@@ -35,12 +35,32 @@ public final class BlazeDrops {
 			this.display = display;
 		}
 
+		public static Item fromName(String name) {
+			return nameOrNull(name);
+		}
+
 		public static Item fromId(String id) {
 			for (Item item : values()) {
 				if (item.id.equalsIgnoreCase(id)) return item;
 			}
 			return null;
 		}
+	}
+
+	/** The item with this saved name, or null. */
+	public static Item nameOrNull(String name) {
+		for (Item item : Item.values()) {
+			if (item.name().equals(name)) return item;
+		}
+		return null;
+	}
+
+	/** For clicking through the choices: none, then every drop, then none again. Null means none. */
+	public static Item cycle(Item current, int step) {
+		Item[] all = Item.values();
+		int index = current == null ? 0 : current.ordinal() + 1;
+		index = Math.floorMod(index + step, all.length + 1);
+		return index == 0 ? null : all[index - 1];
 	}
 
 	private static final Pattern DROP = Pattern.compile(
@@ -53,6 +73,10 @@ public final class BlazeDrops {
 	/** The map is the saved counts. */
 	public BlazeDrops(Map<String, Long> counts) {
 		this.counts = counts;
+	}
+
+	public void set(Item item, long count) {
+		counts.put(item.name(), Math.max(0, count));
 	}
 
 	public long count(Item item) {

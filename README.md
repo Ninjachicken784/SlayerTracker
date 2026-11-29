@@ -18,8 +18,8 @@ and put `slayertracker-1.0.0.jar` (not the `-sources` one) in your `mods` folder
 ## Commands
 | Command | What it does |
 |---|---|
-| `/slayertracker` | Open the menu: turn each display on or off, move them, see drops and bosses |
-| `/slayertracker move` | Drag the displays |
+| `/slayertracker` | Open the menu: on/off, size, move, edit drops, prices and boss kills, match icons |
+| `/slayertracker move` | Drag the displays; scroll on one to resize it |
 | `/slayertracker price <item> <coins>` | Set a drop price for profit, for example `price highclass 250m` |
 | `/slayertracker resetdrops` | Reset Blaze drop counts and the Blaze kill count (prices are kept) |
 | `/slayertracker help` | List the commands |
@@ -48,12 +48,13 @@ Shows while your slayer is Blaze. It counts from the moment you install this ver
 - Counted: Derelict Ashe, Flame Dye, High Class Archfiend Dice, Archfiend Dice, Wilson's Engineering Plans,
   Subzero Inverter, Scorched Power Crystal, Smoldering VI, Duplex, Fiery Burst Rune, Lavatears Rune,
   Mana Disintegrator, Scorched Books, Kelvin Inverter, Wisp's Ice-Flavored Water, Bundle of Magma Arrows,
-  Inferno Demonlord Shard. The full list is in the menu under **Drops & Bosses**.
+  Inferno Demonlord Shard. Counts, prices and boss kills can be typed over in the menu.
 - Drops are counted from `RARE DROP!` chat messages. A drop the game does not announce is not counted.
 - Ashe has no drop message. It is read from the hover text of `[Sacks]` messages, so sack messages must be on.
-- Icons with a `?` are not matched to a drop yet. Only Ashe, High Class, Archfiend Dice and Wilson have their icon.
+- A grey `0` is an icon that is not matched to a drop. Use **Match icons to drops** in the menu: click an icon to choose.
+  Ashe, High Class, Archfiend Dice and Wilson are already matched.
   Flame Dye shows as the word `Dye`.
-- Profit uses only the prices you set with `price`. Quest costs are not subtracted.
+- Profit uses only the prices you set (in the menu or with `price`). Quest costs are not subtracted.
 
 ## Total XP
 Open Maddox's **Slayer** menu and keep it open for a second. The mod reads all slayers from the

@@ -25,6 +25,10 @@ public final class Config {
 	public boolean showDrops = true;
 	public int dropsX = 4;
 	public int dropsY = 130;
+	public double hudScale = 1.0;
+	public double dropsScale = 1.0;
+	/** Which drop each tracker icon counts, for icons the player matched ("" means none). */
+	public Map<String, String> iconDrops = new HashMap<>();
 	public Map<String, Long> bossKills = new HashMap<>();
 	public Map<String, Long> dropCounts = new HashMap<>();
 	public Map<String, Double> prices = new HashMap<>();
@@ -39,6 +43,15 @@ public final class Config {
 	public long xp(SlayerType type) {
 		Long value = totalXp.get(type.name());
 		return value == null ? -1 : value;
+	}
+
+	public static final double MIN_SCALE = 0.5;
+	public static final double MAX_SCALE = 2.0;
+
+	/** One or more 10% steps bigger or smaller, kept between 50% and 200%. */
+	public static double resize(double scale, int steps) {
+		double next = Math.round(scale * 10 + steps) / 10.0;
+		return Math.max(MIN_SCALE, Math.min(MAX_SCALE, next));
 	}
 
 	/** Bosses killed since the mod started counting. */
@@ -67,6 +80,7 @@ public final class Config {
 		if (instance.totalXp == null) instance.totalXp = new HashMap<>();
 		if (instance.bossesSinceDrop == null) instance.bossesSinceDrop = new HashMap<>();
 		if (instance.dropSeen == null) instance.dropSeen = new HashMap<>();
+		if (instance.iconDrops == null) instance.iconDrops = new HashMap<>();
 		if (instance.bossKills == null) instance.bossKills = new HashMap<>();
 		if (instance.dropCounts == null) instance.dropCounts = new HashMap<>();
 		if (instance.prices == null) instance.prices = new HashMap<>();

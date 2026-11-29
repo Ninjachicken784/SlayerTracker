@@ -58,14 +58,23 @@ public final class Hud {
 		return value < 0 ? "--" : String.format(Locale.US, "%.1fs", value);
 	}
 
-	public static int width(Minecraft mc) {
+	private static float scale() {
+		return (float) Config.get().hudScale;
+	}
+
+	private static int textWidth(Minecraft mc) {
 		int widest = 0;
 		for (String line : lines()) widest = Math.max(widest, mc.font.width(line));
 		return widest;
 	}
 
+	/** Size on screen. */
+	public static int width(Minecraft mc) {
+		return Math.round(textWidth(mc) * scale());
+	}
+
 	public static int height(Minecraft mc) {
-		return lines().length * (mc.font.lineHeight + 1);
+		return Math.round(lines().length * (mc.font.lineHeight + 1) * scale());
 	}
 
 	/** Saved position, kept inside the screen. */
@@ -79,8 +88,12 @@ public final class Hud {
 
 	public static void draw(GuiGraphicsExtractor graphics, Minecraft mc, int x, int y) {
 		String[] lines = lines();
+		graphics.pose().pushMatrix();
+		graphics.pose().translate((float) x, (float) y);
+		graphics.pose().scale(scale());
 		for (int i = 0; i < lines.length; i++) {
-			graphics.text(mc.font, lines[i], x, y + i * (mc.font.lineHeight + 1), i == 0 ? GOLD : WHITE);
+			graphics.text(mc.font, lines[i], 0, i * (mc.font.lineHeight + 1), i == 0 ? GOLD : WHITE);
 		}
+		graphics.pose().popMatrix();
 	}
 }
