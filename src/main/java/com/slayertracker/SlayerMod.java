@@ -43,7 +43,7 @@ public class SlayerMod implements ClientModInitializer {
 			if (openNext != null) {
 				Screen screen = openNext;
 				openNext = null;
-				client.setScreen(screen);
+				client.gui.setScreen(screen);
 			}
 		});
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> registerCommands(dispatcher));

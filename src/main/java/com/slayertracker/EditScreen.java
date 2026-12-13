@@ -35,7 +35,7 @@ public class EditScreen extends Screen {
 		else dropRows();
 		this.addRenderableWidget(Button.builder(Component.literal("Back"), button -> {
 			Config.save();
-			this.minecraft.setScreen(new MenuScreen());
+			this.minecraft.gui.setScreen(new MenuScreen());
 		}).pos(this.width / 2 - 50, this.height - 24).size(100, 20).build());
 	}
 

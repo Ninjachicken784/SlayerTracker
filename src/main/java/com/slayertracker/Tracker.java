@@ -129,7 +129,7 @@ public final class Tracker {
 
 		if (Config.get().showDrops && LOGIC.currentType() == SlayerType.BLAZE) PriceFetcher.refreshIfOld();
 
-		if (++ticks % 10 == 0 && mc.screen instanceof AbstractContainerScreen<?> screen) {
+		if (++ticks % 10 == 0 && mc.gui.screen() instanceof AbstractContainerScreen<?> screen) {
 			readMenu(screen);
 		}
 	}

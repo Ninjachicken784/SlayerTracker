@@ -32,9 +32,9 @@ public class MenuScreen extends Screen {
 				() -> Config.get().showDrops = !Config.get().showDrops, x, y + ROW * 2);
 		size(() -> Config.get().dropsScale,
 				step -> Config.get().dropsScale = Config.resize(Config.get().dropsScale, step), x, y + ROW * 3);
-		button("Move displays", () -> this.minecraft.setScreen(new MoveScreen()), x, y + ROW * 4, 200);
-		button("Edit drops & prices", () -> this.minecraft.setScreen(new EditScreen(false)), x, y + ROW * 5, 200);
-		button("Edit boss kills", () -> this.minecraft.setScreen(new EditScreen(true)), x, y + ROW * 6, 200);
+		button("Move displays", () -> this.minecraft.gui.setScreen(new MoveScreen()), x, y + ROW * 4, 200);
+		button("Edit drops & prices", () -> this.minecraft.gui.setScreen(new EditScreen(false)), x, y + ROW * 5, 200);
+		button("Edit boss kills", () -> this.minecraft.gui.setScreen(new EditScreen(true)), x, y + ROW * 6, 200);
 		button("Done", this::onClose, x, y + ROW * 7, 200);
 	}
 

@@ -29,7 +29,7 @@ public final class Hud {
 
 	private static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.screen instanceof MoveScreen) return;
+		if (mc.player == null || mc.gui.screen() instanceof MoveScreen) return;
 		SlayerType current = Tracker.LOGIC.currentType();
 		if (current == null) return;
 		if (Config.get().showHud) {
