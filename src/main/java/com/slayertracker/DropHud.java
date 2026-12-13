@@ -1,5 +1,6 @@
 package com.slayertracker;
 
+import java.util.Locale;
 import java.util.Map;
 
 import com.slayertracker.core.BlazeDrops;
@@ -11,58 +12,67 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
-/** The Blaze drop tracker, laid out like the preview. */
+/** The Blaze drop tracker: a title, two rows of eleven slots and the profit. */
 public final class DropHud {
-	private static final int GREEN = 0xFF55FF55;
-	private static final int GOLD = 0xFFFFAA00;
-	private static final int PURPLE = 0xFFAA00AA;
-	private static final int BLUE = 0xFF5555FF;
-	private static final int PINK = 0xFFFF55FF;
 	private static final int WHITE = 0xFFFFFFFF;
-	private static final int GREY = 0xFF777777;
+	private static final int GREY = 0xFFAAAAAA;
+	private static final int GOLD = 0xFFFFAA00;
+	private static final int YELLOW = 0xFFFFFF55;
 
-	public static final int WIDTH = 312;
-	public static final int HEIGHT = 106;
-	private static final int GRID_X = 56;
-	private static final int CELL = 27;
-	private static final int ASHE_CELL = 42;
+	public static final int WIDTH = 230;
+	public static final int HEIGHT = 70;
 
-	/** One place in the grid. item is null until the player says which drop the picture belongs to. */
-	private record Slot(String icon, Item item, int color) { }
+	private static final int COLUMNS = 11;
+	private static final int LEFT = 6;
+	private static final int TOP = 17;
+	private static final int SLOT = 18;
+	private static final int PITCH = 20;
 
-	private static final Slot[][] ROWS = {
-		{
-			new Slot("ashe", Item.ASHE, GREEN),
-			new Slot(null, Item.FLAME_DYE, GOLD),
-			new Slot("highclass", Item.HIGH_CLASS, GOLD),
-			new Slot("archfiend", Item.ARCHFIEND, PURPLE),
-			new Slot("wilson", Item.WILSON, GOLD),
-			new Slot("redmarks", null, GOLD),
-			new Slot("bluecube", null, GOLD),
-			new Slot("blackyellow", null, GOLD),
-			new Slot("orangetop", null, GOLD)
-		},
-		{
-			new Slot("greenpurple", null, GOLD),
-			new Slot("pinkblock", null, GOLD)
-		},
-		{
-			new Slot("flame", null, GREEN),
-			new Slot("bottle", null, WHITE),
-			new Slot("greytop", null, PURPLE),
-			new Slot("redblock", null, BLUE),
-			new Slot("furnace", null, PINK),
-			new Slot("whitecube", null, BLUE),
-			new Slot("crate1", null, BLUE),
-			new Slot("crate2", null, BLUE),
-			new Slot("book1", null, WHITE)
-		},
-		{
-			new Slot("opal", null, GREEN),
-			new Slot("book2", null, WHITE)
+	/** Slot colors, one for each item rarity. */
+	private enum Rarity {
+		COMMON(0xFF7A7A78, 0xFF3F3F3F),
+		UNCOMMON(0xFF367331, 0xFF234922),
+		RARE(0xFF2A4D79, 0xFF162C45),
+		EPIC(0xFF6C286B, 0xFF39123C),
+		LEGENDARY(0xFF7C4711, 0xFF472B0B);
+
+		final int border;
+		final int fill;
+
+		Rarity(int border, int fill) {
+			this.border = border;
+			this.fill = fill;
 		}
-	};
-	private static final int[] ROW_Y = { 5, 24, 48, 67 };
+	}
+
+	private record Look(String icon, Rarity rarity) { }
+
+	private static Look look(Item item) {
+		return switch (item) {
+			case FLAME_DYE -> new Look("orangetop", Rarity.LEGENDARY);
+			case ASHE -> new Look("ashe", Rarity.COMMON);
+			case WILSON -> new Look("wilson", Rarity.COMMON);
+			case HIGH_CLASS -> new Look("highclass", Rarity.LEGENDARY);
+			case ARCHFIEND -> new Look("archfiend", Rarity.EPIC);
+			case SHARPNESS -> new Look("book1", Rarity.EPIC);
+			case SMOLDERING -> new Look("book1", Rarity.RARE);
+			case DUPLEX -> new Look("book1", Rarity.COMMON);
+			case SCORCHED_CRYSTAL -> new Look("pinkblock", Rarity.EPIC);
+			case PARAGON -> new Look("greenpurple", Rarity.EPIC);
+			case SUBZERO -> new Look("bluecube", Rarity.RARE);
+			case GABAGOOL -> new Look("crate1", Rarity.COMMON);
+			case BLAZE_POWDER -> new Look("flame", Rarity.UNCOMMON);
+			case WISP -> new Look("bottle", Rarity.COMMON);
+			case ARROWS -> new Look("greytop", Rarity.EPIC);
+			case LAVATEARS -> new Look("redmarks", Rarity.LEGENDARY);
+			case MANA -> new Look("redblock", Rarity.RARE);
+			case SCORCHED_BOOKS -> new Look("furnace", Rarity.EPIC);
+			case SHARD -> new Look("shard", Rarity.EPIC);
+			case KELVIN -> new Look("whitecube", Rarity.RARE);
+			case FINE_OPAL -> new Look("opal", Rarity.RARE);
+			case FIERY_BURST -> new Look("blackyellow", Rarity.LEGENDARY);
+		};
+	}
 
 	private DropHud() { }
 
@@ -89,99 +99,69 @@ public final class DropHud {
 	}
 
 	public static void draw(GuiGraphicsExtractor graphics, Minecraft mc, int x, int y) {
-		draw(graphics, mc, x, y, scale());
-	}
-
-	public static void draw(GuiGraphicsExtractor graphics, Minecraft mc, int x, int y, float scale) {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate((float) x, (float) y);
-		graphics.pose().scale(scale);
+		graphics.pose().scale(scale());
 		drawFullSize(graphics, mc);
 		graphics.pose().popMatrix();
 	}
 
-	/** The drop an icon counts: the player's choice, otherwise the built-in one. */
-	private static Item itemFor(Slot slot) {
-		String chosen = slot.icon() == null ? null : Config.get().iconDrops.get(slot.icon());
-		if (chosen == null) return slot.item();
-		return chosen.isEmpty() ? null : Item.fromName(chosen);
-	}
-
-	/** The icon at a point inside the full-size tracker, or null. */
-	public static String iconAt(double localX, double localY) {
-		for (int row = 0; row < ROWS.length; row++) {
-			int slotX = GRID_X;
-			for (Slot slot : ROWS[row]) {
-				int width = cellWidth(slot);
-				if (slot.icon() != null && localX >= slotX && localX < slotX + width
-						&& localY >= ROW_Y[row] && localY < ROW_Y[row] + 18) {
-					return slot.icon();
-				}
-				slotX += width;
-			}
-		}
-		return null;
-	}
-
-	/** What an icon counts now, or null. */
-	public static Item itemForIcon(String icon) {
-		for (Slot[] row : ROWS) {
-			for (Slot slot : row) {
-				if (icon.equals(slot.icon())) return itemFor(slot);
-			}
-		}
-		return null;
-	}
-
-	private static int cellWidth(Slot slot) {
-		return "ashe".equals(slot.icon()) ? ASHE_CELL : CELL;
-	}
-
 	private static void drawFullSize(GuiGraphicsExtractor graphics, Minecraft mc) {
-		graphics.fill(0, 0, WIDTH, HEIGHT, 0xD0161513);
+		graphics.fill(0, 0, WIDTH, HEIGHT, 0xE0131313);
 
-		// The blaze picture is 117 x 200 pixels.
-		graphics.blit(RenderPipelines.GUI_TEXTURED, texture("blaze"), 11, 8, 0, 0, 34, 58, 117, 200, 117, 200);
-		long kills = Config.get().kills(SlayerType.BLAZE);
-		graphics.centeredText(mc.font, kills + " Kills", 28, 72, WHITE);
+		icon(graphics, "shard", LEFT, 4, 9);
+		graphics.text(mc.font, "\u00a7lBLAZE SLAYER DROPS", LEFT + 12, 5, GOLD);
 
 		BlazeDrops drops = Tracker.blazeDrops();
-		for (int row = 0; row < ROWS.length; row++) {
-			int slotX = GRID_X;
-			for (Slot slot : ROWS[row]) {
-				int slotY = ROW_Y[row];
-				if (slot.icon() == null) {
-					graphics.text(mc.font, "Dye", slotX, slotY + 4, WHITE);
-				} else {
-					graphics.blit(RenderPipelines.GUI_TEXTURED, texture(slot.icon()), slotX, slotY, 0, 0, 16, 16, 56, 56, 56, 56);
-				}
-				Item item = itemFor(slot);
-				// A grey 0 is an icon that is not matched to a drop.
-				String count = item == null ? "0" : BlazeDrops.shortNumber(drops.count(item));
-				int textX = slot.icon() == null ? slotX + 18 : slotX + 15;
-				graphics.text(mc.font, count, textX, slotY + 8, item == null ? GREY : slot.color());
-				slotX += cellWidth(slot);
-			}
+		for (Item item : Item.values()) {
+			int x = LEFT + item.ordinal() % COLUMNS * PITCH;
+			int y = TOP + item.ordinal() / COLUMNS * PITCH;
+			Look look = look(item);
+			graphics.fill(x, y, x + SLOT, y + SLOT, look.rarity().border);
+			graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, look.rarity().fill);
+			icon(graphics, look.icon(), x + 1, y + 1, 16);
+			count(graphics, mc, BlazeDrops.shortNumber(drops.count(item)), x + SLOT, y + SLOT);
 		}
 
 		Map<String, Double> prices = PriceFetcher.prices();
 		boolean priced = !prices.isEmpty();
 		double profit = drops.profit(prices);
+		long kills = Config.get().kills(SlayerType.BLAZE);
 		String total = priced ? BlazeDrops.shortNumber(profit) : "no prices yet";
-		String perBoss = priced && kills > 0 ? BlazeDrops.shortNumber(profit / kills) : "--";
-		int textX = GRID_X + 20;
-		textX = part(graphics, mc, "Profit: ", total, textX, 91);
-		part(graphics, mc, "Profit/boss: ", perBoss, textX + 14, 91);
+		String perBoss = priced && kills > 0 ? perBoss(profit / kills) : "--";
+		int y = TOP + PITCH * 2 + 2;
+		int x = part(graphics, mc, "Total Profit: ", total, LEFT, y, GOLD);
+		x = part(graphics, mc, " \u2022 ", "", x, y, GOLD);
+		part(graphics, mc, "Avg Per Boss: ", perBoss, x, y, YELLOW);
 	}
 
-	private static int part(GuiGraphicsExtractor graphics, Minecraft mc, String label, String value, int x, int y) {
-		graphics.text(mc.font, label, x, y, WHITE);
+	/** Millions get two decimals here, like 1.93M. */
+	private static String perBoss(double value) {
+		if (value >= 1e6 && value < 1e9) return String.format(Locale.US, "%.2fM", value / 1e6);
+		return BlazeDrops.shortNumber(value);
+	}
+
+	/** The number in the bottom right of a slot, made smaller if it is too wide. */
+	private static void count(GuiGraphicsExtractor graphics, Minecraft mc, String text, int right, int bottom) {
+		int width = mc.font.width(text);
+		float shrink = Math.min(1f, (SLOT - 1) / (float) width);
+		graphics.pose().pushMatrix();
+		graphics.pose().translate((float) right, (float) bottom);
+		graphics.pose().scale(shrink);
+		graphics.text(mc.font, text, -width, -8, WHITE);
+		graphics.pose().popMatrix();
+	}
+
+	private static int part(GuiGraphicsExtractor graphics, Minecraft mc, String label, String value, int x, int y, int color) {
+		graphics.text(mc.font, label, x, y, GREY);
 		x += mc.font.width(label);
-		graphics.text(mc.font, value, x, y, GREEN);
+		graphics.text(mc.font, value, x, y, color);
 		return x + mc.font.width(value);
 	}
 
-	private static Identifier texture(String name) {
-		return Identifier.fromNamespaceAndPath("slayertracker", "textures/gui/" + name + ".png");
+	/** Every icon picture is 56 x 56 pixels. */
+	private static void icon(GuiGraphicsExtractor graphics, String name, int x, int y, int size) {
+		Identifier texture = Identifier.fromNamespaceAndPath("slayertracker", "textures/gui/" + name + ".png");
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, size, size, 56, 56, 56, 56);
 	}
 }

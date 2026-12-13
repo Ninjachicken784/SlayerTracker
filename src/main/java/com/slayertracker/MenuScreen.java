@@ -35,8 +35,7 @@ public class MenuScreen extends Screen {
 		button("Move displays", () -> this.minecraft.setScreen(new MoveScreen()), x, y + ROW * 4, 200);
 		button("Edit drops & prices", () -> this.minecraft.setScreen(new EditScreen(false)), x, y + ROW * 5, 200);
 		button("Edit boss kills", () -> this.minecraft.setScreen(new EditScreen(true)), x, y + ROW * 6, 200);
-		button("Match icons to drops", () -> this.minecraft.setScreen(new IconScreen()), x, y + ROW * 7, 200);
-		button("Done", this::onClose, x, y + ROW * 8, 200);
+		button("Done", this::onClose, x, y + ROW * 7, 200);
 	}
 
 	private Button button(String label, Runnable action, int x, int y, int width) {

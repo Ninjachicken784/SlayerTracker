@@ -24,12 +24,13 @@ public final class PriceBook {
 			case ARCHFIEND -> List.of("ARCHFIEND_DICE");
 			case SCORCHED_CRYSTAL -> List.of("SCORCHED_POWER_CRYSTAL");
 			case SMOLDERING -> List.of("ENCHANTMENT_SMOLDERING_6");
+			case SHARPNESS -> List.of("ENCHANTMENT_SHARPNESS_7");
+			case PARAGON -> List.of("SHARD_PARAGON");
 			case DUPLEX -> List.of("ENCHANTMENT_ULTIMATE_REITERATE_1");
 			case FIERY_BURST -> List.of("RUNE_FIERY_BURST", "FIERY_BURST_RUNE;1", "RUNE_FIERY_BURST_1");
 			case LAVATEARS -> List.of("RUNE_LAVATEARS", "LAVATEARS_RUNE;1", "RUNE_LAVATEARS_1");
 			case BLAZE_POWDER -> List.of("ENCHANTED_BLAZE_POWDER");
 			case GABAGOOL -> List.of("CRUDE_GABAGOOL_DISTILLATE");
-			case FLAWED_OPAL -> List.of("FLAWED_OPAL_GEM");
 			case FINE_OPAL -> List.of("FINE_OPAL_GEM");
 			default -> List.<String>of();
 		});

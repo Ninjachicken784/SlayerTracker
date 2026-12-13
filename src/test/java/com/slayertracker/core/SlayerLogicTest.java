@@ -228,9 +228,10 @@ public class SlayerLogicTest {
 		check(BlazeDrops.parseCoins("abc") == -1, "bad coins");
 		d.set(BlazeDrops.Item.WILSON, 4);
 		check(d.count(BlazeDrops.Item.WILSON) == 4, "count edited");
-		check(BlazeDrops.cycle(null, 1) == BlazeDrops.Item.ASHE, "cycle from none");
-		check(BlazeDrops.cycle(BlazeDrops.Item.FINE_OPAL, 1) == null, "cycle wraps");
-		check(BlazeDrops.cycle(null, -1) == BlazeDrops.Item.FINE_OPAL, "cycle back");
+		check(BlazeDrops.Item.values().length == 22, "two rows of eleven");
+		check(d.chat("VERY RARE DROP! (Enchanted Book (Sharpness VII)) (+50 Magic Find)"), "sharpness counted");
+		check(d.chat("CRAZY RARE DROP! (Paragon Shard) (+50 Magic Find)"), "paragon counted");
+		check(d.count(BlazeDrops.Item.PARAGON) == 1 && d.count(BlazeDrops.Item.SHARD) == 0, "shards not mixed up");
 		d.chat("RARE DROP! (32x Gabagool Distillate) (+50 Magic Find)");
 		check(d.count(BlazeDrops.Item.GABAGOOL) == 32, "distillate amount");
 		java.util.Map<String, Double> online = PriceBook.online(

@@ -21,6 +21,8 @@ public final class DropLog {
 		HIGH_CLASS("High Class Archfiend Dice", SlayerType.BLAZE),
 		SUBZERO("Subzero Inverter", SlayerType.BLAZE),
 		SMOLDERING("Smoldering VI", SlayerType.BLAZE),
+		SHARPNESS("Sharpness VII", SlayerType.BLAZE),
+		PARAGON("Paragon Shard", SlayerType.BLAZE),
 		FIERY_BURST("Fiery Burst Rune", SlayerType.BLAZE),
 		JUDGEMENT("Judgement Core", SlayerType.ENDERMAN),
 		ENDSTONE_IDOL("Endstone Idol", SlayerType.ENDERMAN),

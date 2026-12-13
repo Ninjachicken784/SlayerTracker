@@ -18,7 +18,7 @@ and put `slayertracker-1.0.0.jar` (not the `-sources` one) in your `mods` folder
 ## Commands
 | Command | What it does |
 |---|---|
-| `/slayertracker` | Open the menu: on/off, size, move, edit drops, prices and boss kills, match icons |
+| `/slayertracker` | Open the menu: on/off, size, move, edit drops, prices and boss kills |
 | `/slayertracker move` | Drag the displays; scroll on one to resize it |
 | `/slayertracker price <item> <coins>` | Set a drop price for profit, for example `price highclass 250m` |
 | `/slayertracker resetdrops` | Reset Blaze drop counts and the Blaze kill count (prices are kept) |
@@ -39,21 +39,16 @@ and put `slayertracker-1.0.0.jar` (not the `-sources` one) in your `mods` folder
 ## Very rare drops
 When one of these drops, a box in chat shows your Magic Find and the bosses since your last one
 (counting the boss that dropped it): Wilson's Engineering Plans, High Class Archfiend Dice,
-Subzero Inverter, Smoldering VI, Fiery Burst Rune, Judgement Core, Endstone Idol, Enchant Rune,
+Subzero Inverter, Smoldering VI, Sharpness VII, Paragon Shard, Fiery Burst Rune, Judgement Core, Endstone Idol, Enchant Rune,
 Exceedingly Rare Ender Artifact, and the five slayer dyes. Only bosses the mod sees are counted.
 Counts are saved, and `reset` does not clear them. Drop odds are not shown yet.
 
 ## Blaze drop tracker
 Shows while your slayer is Blaze. It counts from the moment you install this version.
-- Counted: Derelict Ashe, Flame Dye, High Class Archfiend Dice, Archfiend Dice, Wilson's Engineering Plans,
-  Subzero Inverter, Scorched Power Crystal, Smoldering VI, Duplex, Fiery Burst Rune, Lavatears Rune,
-  Mana Disintegrator, Scorched Books, Kelvin Inverter, Wisp's Ice-Flavored Water, Bundle of Magma Arrows,
-  Inferno Demonlord Shard, Enchanted Blaze Powder, the five Distillates, Flawed and Fine Opal Gemstone. Counts, prices and boss kills can be typed over in the menu.
+- Two rows of 11 slots, in this order: Flame Dye, Derelict Ashe, Wilson's Engineering Plans, High Class Archfiend Dice, Archfiend Dice, Sharpness VII, Smoldering VI, Duplex, Scorched Power Crystal, Paragon Shard, Subzero Inverter, Gabagool Distillate, Enchanted Blaze Powder, Wisp's Ice-Flavored Water, Bundle of Magma Arrows, Lavatears Rune, Mana Disintegrator, Scorched Books, Inferno Demonlord Shard, Kelvin Inverter, Fine Opal Gemstone, Fiery Burst Rune.
+  Counts, prices and boss kills can be typed over in the menu.
 - Drops are counted from `RARE DROP!` chat messages. A drop the game does not announce is not counted.
 - Ashe has no drop message. It is read from the hover text of `[Sacks]` messages, so sack messages must be on.
-- A grey `0` is an icon that is not matched to a drop. Use **Match icons to drops** in the menu: click an icon to choose.
-  Ashe, High Class, Archfiend Dice and Wilson are already matched.
-  Flame Dye shows as the word `Dye`.
 - Prices load by themselves about every 5 minutes: Bazaar items use the instant sell price (Hypixel's public API),
   other items use the lowest BIN (moulberry.codes, with lb.tricked.pro / lb.tricked.dev as backups).
   A price you type in the menu is used instead; clear the box to go back to the online price.

@@ -7,33 +7,30 @@ import java.util.regex.Pattern;
 
 /** Counts Blaze slayer drops and works out profit from the prices the player set. */
 public final class BlazeDrops {
-	/** The counted drops. Order matters: a name that contains another name comes first. */
+	/** The counted drops, in the order the tracker shows them. A name that contains another name comes first. */
 	public enum Item {
-		ASHE("ashe", "Derelict Ashe"),
 		FLAME_DYE("dye", "Flame Dye"),
+		ASHE("ashe", "Derelict Ashe"),
+		WILSON("wilson", "Wilson's Engineering Plans"),
 		HIGH_CLASS("highclass", "High Class Archfiend Dice"),
 		ARCHFIEND("dice", "Archfiend Dice"),
-		WILSON("wilson", "Wilson's Engineering Plans"),
-		SUBZERO("subzero", "Subzero Inverter"),
-		SCORCHED_CRYSTAL("crystal", "Scorched Power Crystal"),
+		SHARPNESS("sharpness", "Sharpness VII"),
 		SMOLDERING("smoldering", "Smoldering VI"),
 		DUPLEX("duplex", "Duplex"),
-		FIERY_BURST("fieryburst", "Fiery Burst Rune"),
+		SCORCHED_CRYSTAL("crystal", "Scorched Power Crystal"),
+		PARAGON("paragon", "Paragon Shard"),
+		SUBZERO("subzero", "Subzero Inverter"),
+		GABAGOOL("gabagool", "Gabagool Distillate"),
+		BLAZE_POWDER("blazepowder", "Enchanted Blaze Powder"),
+		WISP("wisp", "Wisp's Ice-Flavored Water"),
+		ARROWS("arrows", "Bundle of Magma Arrows"),
 		LAVATEARS("lavatears", "Lavatears Rune"),
 		MANA("disintegrator", "Mana Disintegrator"),
 		SCORCHED_BOOKS("scorchedbooks", "Scorched Books"),
-		KELVIN("kelvin", "Kelvin Inverter"),
-		WISP("wisp", "Wisp's Ice-Flavored Water"),
-		ARROWS("arrows", "Bundle of Magma Arrows"),
 		SHARD("shard", "Inferno Demonlord Shard"),
-		BLAZE_POWDER("blazepowder", "Enchanted Blaze Powder"),
-		GABAGOOL("gabagool", "Gabagool Distillate"),
-		BLAZE_ROD_DISTILLATE("blazeroddistillate", "Blaze Rod Distillate"),
-		GLOWSTONE_DISTILLATE("glowstonedistillate", "Glowstone Distillate"),
-		MAGMA_DISTILLATE("magmadistillate", "Magma Cream Distillate"),
-		WART_DISTILLATE("wartdistillate", "Nether Wart Distillate"),
-		FLAWED_OPAL("flawedopal", "Flawed Opal Gemstone"),
-		FINE_OPAL("fineopal", "Fine Opal Gemstone");
+		KELVIN("kelvin", "Kelvin Inverter"),
+		FINE_OPAL("fineopal", "Fine Opal Gemstone"),
+		FIERY_BURST("fieryburst", "Fiery Burst Rune");
 
 		public final String id;
 		public final String display;
@@ -43,32 +40,12 @@ public final class BlazeDrops {
 			this.display = display;
 		}
 
-		public static Item fromName(String name) {
-			return nameOrNull(name);
-		}
-
 		public static Item fromId(String id) {
 			for (Item item : values()) {
 				if (item.id.equalsIgnoreCase(id)) return item;
 			}
 			return null;
 		}
-	}
-
-	/** The item with this saved name, or null. */
-	public static Item nameOrNull(String name) {
-		for (Item item : Item.values()) {
-			if (item.name().equals(name)) return item;
-		}
-		return null;
-	}
-
-	/** For clicking through the choices: none, then every drop, then none again. Null means none. */
-	public static Item cycle(Item current, int step) {
-		Item[] all = Item.values();
-		int index = current == null ? 0 : current.ordinal() + 1;
-		index = Math.floorMod(index + step, all.length + 1);
-		return index == 0 ? null : all[index - 1];
 	}
 
 	private static final Pattern DROP = Pattern.compile(

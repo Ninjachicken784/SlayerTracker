@@ -27,8 +27,6 @@ public final class Config {
 	public int dropsY = 130;
 	public double hudScale = 1.0;
 	public double dropsScale = 1.0;
-	/** Which drop each tracker icon counts, for icons the player matched ("" means none). */
-	public Map<String, String> iconDrops = new HashMap<>();
 	public Map<String, Long> bossKills = new HashMap<>();
 	public Map<String, Long> dropCounts = new HashMap<>();
 	public Map<String, Double> prices = new HashMap<>();
@@ -80,7 +78,6 @@ public final class Config {
 		if (instance.totalXp == null) instance.totalXp = new HashMap<>();
 		if (instance.bossesSinceDrop == null) instance.bossesSinceDrop = new HashMap<>();
 		if (instance.dropSeen == null) instance.dropSeen = new HashMap<>();
-		if (instance.iconDrops == null) instance.iconDrops = new HashMap<>();
 		if (instance.bossKills == null) instance.bossKills = new HashMap<>();
 		if (instance.dropCounts == null) instance.dropCounts = new HashMap<>();
 		if (instance.prices == null) instance.prices = new HashMap<>();
