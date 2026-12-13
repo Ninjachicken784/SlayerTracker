@@ -1,6 +1,6 @@
 # Slayer Tracker
 
-Fabric mod for Minecraft 26.1.2 (Hypixel SkyBlock). Needs Fabric API.
+Fabric mod for Minecraft 26.2 (Hypixel SkyBlock). Needs Fabric API.
 
 ```
 Blaze: 5,244,000
