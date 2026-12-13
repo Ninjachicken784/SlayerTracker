@@ -1,21 +1,41 @@
 package com.slayertracker;
 
+import java.util.Locale;
+
+import com.slayertracker.core.BlazeDrops;
+import com.slayertracker.core.BlazeDrops.Item;
+import com.slayertracker.core.SlayerType;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
-/** The Blaze drop tracker: the player's own picture, shown exactly as it is. */
+/**
+ * The Blaze drop tracker. The background is the player's own picture with the numbers taken out,
+ * and the real numbers are drawn where they were. Positions below are in pixels of that picture.
+ */
 public final class DropHud {
+	private static final int WHITE = 0xFFFFFFFF;
+	private static final int GOLD = 0xFFFFAA00;
+	private static final int YELLOW = 0xFFFFFF55;
+
 	private static final Identifier PICTURE =
 			Identifier.fromNamespaceAndPath("slayertracker", "textures/gui/tracker.png");
 	private static final int PICTURE_WIDTH = 609;
 	private static final int PICTURE_HEIGHT = 182;
-	/** Picture pixels for each GUI pixel at 100% size. */
-	private static final float ZOOM = 2.25f;
+	/** Picture pixels for each GUI pixel, chosen so the game font matches the picture's numbers. */
+	private static final float ZOOM = 1.9f;
 
 	public static final int WIDTH = Math.round(PICTURE_WIDTH / ZOOM);
 	public static final int HEIGHT = Math.round(PICTURE_HEIGHT / ZOOM);
+
+	private static final int COLUMNS = 11;
+	/** Right and bottom edge of the number in the first slot, and the distance to the next slot. */
+	private static final float COUNT_RIGHT = 65.5f;
+	private static final float COUNT_BOTTOM = 92;
+	private static final float COLUMN_STEP = 53.75f;
+	private static final float ROW_STEP = 54;
 
 	private DropHud() { }
 
@@ -45,15 +65,47 @@ public final class DropHud {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate((float) x, (float) y);
 		graphics.pose().scale(scale());
-		drawFullSize(graphics);
+		drawFullSize(graphics, mc);
 		graphics.pose().popMatrix();
 	}
 
-	private static void drawFullSize(GuiGraphicsExtractor graphics) {
+	private static void drawFullSize(GuiGraphicsExtractor graphics, Minecraft mc) {
 		graphics.pose().pushMatrix();
 		graphics.pose().scale(1 / ZOOM);
 		graphics.blit(RenderPipelines.GUI_TEXTURED, PICTURE, 0, 0, 0, 0, PICTURE_WIDTH, PICTURE_HEIGHT,
 				PICTURE_WIDTH, PICTURE_HEIGHT, PICTURE_WIDTH, PICTURE_HEIGHT);
+
+		BlazeDrops drops = Tracker.blazeDrops();
+		// The items are listed in the same order as the slots in the picture.
+		for (Item item : Item.values()) {
+			String text = BlazeDrops.shortNumber(drops.count(item));
+			// The font's width has one empty column after the last digit.
+			int width = mc.font.width(text) - 1;
+			float size = Math.min(ZOOM, 44f / width);
+			float right = COUNT_RIGHT + item.ordinal() % COLUMNS * COLUMN_STEP;
+			float bottom = COUNT_BOTTOM + item.ordinal() / COLUMNS * ROW_STEP;
+			text(graphics, mc, text, right - width * size, bottom - 7 * size, size, WHITE);
+		}
+
+		double profit = drops.profit(PriceFetcher.prices());
+		long kills = Config.get().kills(SlayerType.BLAZE);
+		text(graphics, mc, BlazeDrops.shortNumber(profit), 148, 157, 2, GOLD);
+		text(graphics, mc, perBoss(kills > 0 ? profit / kills : 0), 403, 157, 2, YELLOW);
+		graphics.pose().popMatrix();
+	}
+
+	/** Millions get two decimals here, like 1.93M. */
+	private static String perBoss(double value) {
+		if (value >= 1e6 && value < 1e9) return String.format(Locale.US, "%.2fM", value / 1e6);
+		return BlazeDrops.shortNumber(value);
+	}
+
+	private static void text(GuiGraphicsExtractor graphics, Minecraft mc, String text, float x, float y,
+			float size, int color) {
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y);
+		graphics.pose().scale(size);
+		graphics.text(mc.font, text, 0, 0, color);
 		graphics.pose().popMatrix();
 	}
 }
