@@ -68,6 +68,43 @@ public final class BlazeDrops {
 		return counts.getOrDefault(item.name(), 0L);
 	}
 
+	/** An item and how many, typed like "High Class Archfiend Dice 11". */
+	public record Typed(Item item, long amount) { }
+
+	/** Null if there is no drop with that name, or the text does not end in a number above 0. */
+	public static Typed parseTyped(String text) {
+		String value = text.trim();
+		int space = value.lastIndexOf(' ');
+		if (space < 0) return null;
+		String number = value.substring(space + 1);
+		if (!number.matches("\\d{1,9}")) return null;
+		long amount = Long.parseLong(number);
+		Item item = find(value.substring(0, space));
+		return item == null || amount == 0 ? null : new Typed(item, amount);
+	}
+
+	/** A drop by its short id, its name, or the start of its name if only one drop starts like that. */
+	public static Item find(String text) {
+		String wanted = plain(text).replace("archfined", "archfiend").replace("engineerings", "engineering");
+		// The full item names end in a level or "Splash Potion", which the tracker leaves out.
+		wanted = wanted.replaceAll("(splashpotion)$", "").replaceAll("(rune|duplex|water)i$", "$1");
+		if (wanted.isEmpty()) return null;
+		for (Item item : Item.values()) {
+			if (wanted.equals(plain(item.id)) || wanted.equals(plain(item.display))) return item;
+		}
+		Item found = null;
+		for (Item item : Item.values()) {
+			if (!plain(item.display).startsWith(wanted)) continue;
+			if (found != null) return null;
+			found = item;
+		}
+		return found;
+	}
+
+	private static String plain(String text) {
+		return text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+	}
+
 	/** One line of chat. True if a drop was counted. */
 	public boolean chat(String rawLine) {
 		Matcher drop = DROP.matcher(QuestInfo.clean(rawLine));

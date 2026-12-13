@@ -229,6 +229,14 @@ public class SlayerLogicTest {
 		d.set(BlazeDrops.Item.WILSON, 4);
 		check(d.count(BlazeDrops.Item.WILSON) == 4, "count edited");
 		check(BlazeDrops.Item.values().length == 22, "two rows of eleven");
+		BlazeDrops.Typed typed = BlazeDrops.parseTyped("High Class ARchfined DIce 11");
+		check(typed != null && typed.item() == BlazeDrops.Item.HIGH_CLASS && typed.amount() == 11, "typed name");
+		check(BlazeDrops.find("dice") == BlazeDrops.Item.ARCHFIEND, "short id");
+		check(BlazeDrops.find("Wilson's Engineerings plans") == BlazeDrops.Item.WILSON, "typed spelling");
+		check(BlazeDrops.find("Wisp's Ice-flavored Water I Splash Potion") == BlazeDrops.Item.WISP, "full potion name");
+		check(BlazeDrops.find("Duplex I") == BlazeDrops.Item.DUPLEX && BlazeDrops.find("flame") == BlazeDrops.Item.FLAME_DYE, "level and start of name");
+		check(BlazeDrops.find("s") == null && BlazeDrops.parseTyped("dice") == null && BlazeDrops.parseTyped("dice 0") == null, "bad input");
+		for (BlazeDrops.Item item : BlazeDrops.Item.values()) check(BlazeDrops.find(item.display) == item, "own name " + item);
 		check(d.chat("VERY RARE DROP! (Enchanted Book (Sharpness VII)) (+50 Magic Find)"), "sharpness counted");
 		check(d.chat("CRAZY RARE DROP! (Paragon Shard) (+50 Magic Find)"), "paragon counted");
 		check(d.count(BlazeDrops.Item.PARAGON) == 1 && d.count(BlazeDrops.Item.SHARD) == 0, "shards not mixed up");

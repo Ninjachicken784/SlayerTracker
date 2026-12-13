@@ -19,6 +19,8 @@ and put `slayertracker-1.0.0.jar` (not the `-sources` one) in your `mods` folder
 | Command | What it does |
 |---|---|
 | `/slayertracker` | Open the menu: on/off, size, move, edit drops, prices and boss kills |
+| `/slayertracker add <item> <amount>` | Add drops you had before, for example `add High Class Archfiend Dice 11` |
+| `/slayertracker remove <item> <amount>` | Take drops away again |
 | `/slayertracker move` | Drag the displays; scroll on one to resize it |
 | `/slayertracker price <item> <coins>` | Set a drop price for profit, for example `price highclass 250m` |
 | `/slayertracker resetdrops` | Reset Blaze drop counts and the Blaze kill count (prices are kept) |

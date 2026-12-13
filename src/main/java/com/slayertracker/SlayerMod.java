@@ -1,9 +1,12 @@
 package com.slayertracker;
 
+import java.util.Locale;
+
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.slayertracker.core.BlazeDrops;
 import com.slayertracker.core.SlayerType;
 
@@ -58,7 +61,7 @@ public class SlayerMod implements ClientModInitializer {
 					return 1;
 				}))
 				.then(ClientCommands.literal("help").executes(context -> {
-					say(context.getSource(), "Commands: move, toggle, reset, resetdrops, price <item> <coins>, setxp <total>, xpbuff <percent>, debug");
+					say(context.getSource(), "Commands: move, add <item> <amount>, remove <item> <amount>, toggle, reset, resetdrops, price <item> <coins>, setxp <total>, xpbuff <percent>, debug");
 					return 1;
 				}))
 				.then(ClientCommands.literal("resetdrops").executes(context -> {
@@ -68,6 +71,8 @@ public class SlayerMod implements ClientModInitializer {
 					say(context.getSource(), "Blaze drops and kill count reset. Prices kept.");
 					return 1;
 				}))
+				.then(dropCommand("add", 1))
+				.then(dropCommand("remove", -1))
 				.then(ClientCommands.literal("price")
 						.then(ClientCommands.argument("item", StringArgumentType.word())
 								.suggests((context, builder) -> {
@@ -124,6 +129,33 @@ public class SlayerMod implements ClientModInitializer {
 					say(context.getSource(), "Debug text copied. Paste it where you need it.");
 					return 1;
 				})));
+	}
+
+	/** "add High Class Archfiend Dice 11" or "remove dice 2". The sign is 1 to add and -1 to remove. */
+	private static LiteralArgumentBuilder<FabricClientCommandSource> dropCommand(String name, int sign) {
+		return ClientCommands.literal(name)
+				.then(ClientCommands.argument("item and amount", StringArgumentType.greedyString())
+						.suggests((context, builder) -> {
+							for (BlazeDrops.Item item : BlazeDrops.Item.values()) {
+								if (item.display.toLowerCase(Locale.ROOT).startsWith(builder.getRemainingLowerCase())) {
+									builder.suggest(item.display);
+								}
+							}
+							return builder.buildFuture();
+						})
+						.executes(context -> {
+							BlazeDrops.Typed typed = BlazeDrops.parseTyped(
+									StringArgumentType.getString(context, "item and amount"));
+							if (typed == null) {
+								say(context.getSource(), "Use it like: /slayertracker " + name + " High Class Archfiend Dice 11");
+								return 0;
+							}
+							BlazeDrops drops = Tracker.blazeDrops();
+							drops.set(typed.item(), drops.count(typed.item()) + sign * typed.amount());
+							Config.save();
+							say(context.getSource(), typed.item().display + " is now " + drops.count(typed.item()) + ".");
+							return 1;
+						}));
 	}
 
 	private static void say(FabricClientCommandSource source, String text) {
